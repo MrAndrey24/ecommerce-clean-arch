@@ -1,5 +1,6 @@
 package io.github.mrandrey24.clean.architecture.domain.entities;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 
 @Entity
@@ -12,8 +13,10 @@ public class Product {
     private String description;
     private Double price;
     private Integer stock;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "category_id", referencedColumnName = "id", nullable = false)
+    @JsonIgnore
     private Category category;
 
     public Product() {}

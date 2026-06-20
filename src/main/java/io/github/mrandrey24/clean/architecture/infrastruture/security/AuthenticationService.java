@@ -1,22 +1,19 @@
 package io.github.mrandrey24.clean.architecture.infrastruture.security;
 
+import io.github.mrandrey24.clean.architecture.application.repository.user.IUserRepository;
 import io.github.mrandrey24.clean.architecture.domain.entities.User;
-import io.github.mrandrey24.clean.architecture.infrastruture.persistence.adapter.UserRepositoryImpl;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.stereotype.Service;
 
 @Service
 public class AuthenticationService {
-    private final UserRepositoryImpl userRepositoryImpl;
+    private final IUserRepository userRepository;
     private final AuthenticationManager authenticationManager;
 
-    public AuthenticationService(
-            UserRepositoryImpl UserRepositoryImpl,
-            AuthenticationManager authenticationManager
-    ) {
+    public AuthenticationService(IUserRepository userRepository, AuthenticationManager authenticationManager) {
+        this.userRepository = userRepository;
         this.authenticationManager = authenticationManager;
-        this.userRepositoryImpl = UserRepositoryImpl;
     }
 
 
@@ -28,7 +25,7 @@ public class AuthenticationService {
                 )
         );
 
-        return userRepositoryImpl.findByEmail(input.getEmail())
+        return userRepository.findByEmail(input.getEmail())
                 .orElseThrow();
     }
 }

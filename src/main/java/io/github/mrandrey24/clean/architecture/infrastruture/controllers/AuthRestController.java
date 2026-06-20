@@ -9,7 +9,6 @@ import io.github.mrandrey24.clean.architecture.infrastruture.mapper.LoginRespons
 import io.github.mrandrey24.clean.architecture.infrastruture.security.JwtService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -41,7 +40,7 @@ public class AuthRestController {
             var userEntity = userRepository.findByEmail(user.getEmail())
                     .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
 
-            String jwtToken = jwtService.generateToken((UserDetails) userEntity);
+            String jwtToken = jwtService.generateToken(userEntity);
             LoginResponse loginResponse = new LoginResponse();
             loginResponse.setToken(jwtToken);
             loginResponse.setExpiresIn(jwtService.getExpirationTime());

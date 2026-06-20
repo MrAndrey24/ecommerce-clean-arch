@@ -9,7 +9,7 @@ version = '0.0.1-SNAPSHOT'
 
 java {
     toolchain {
-        languageVersion = JavaLanguageVersion.of(21)
+        languageVersion = JavaLanguageVersion.of(25)
     }
 }
 
@@ -38,12 +38,12 @@ dependencies {
     runtimeOnly 'io.jsonwebtoken:jjwt-jackson:0.11.5'
 }
 
-bootJar {
-    archiveBaseName.set('clean-architecture-crud')
-    archiveVersion.set('1.1.1')
-    archiveFileName.set('clean-architecture-crud-1.1.1.jar')
-    launchScript()
-}
+//bootJar {
+//    archiveBaseName.set('clean-architecture-crud')
+//    archiveVersion.set('1.1.1')
+//    archiveFileName.set('clean-architecture-crud-1.1.1.jar')
+//    launchScript()
+//}
 
 tasks.named('test') {
     useJUnitPlatform()

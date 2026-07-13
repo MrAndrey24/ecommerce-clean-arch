@@ -2,8 +2,10 @@ package io.github.mrandrey24.clean.architecture.infrastruture.security;
 
 import io.github.mrandrey24.clean.architecture.application.repository.user.IUserRepository;
 import io.github.mrandrey24.clean.architecture.domain.entities.User;
+import io.github.mrandrey24.clean.architecture.infrastruture.dto.auth.LoginRequest;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -17,15 +19,17 @@ public class AuthenticationService {
     }
 
 
-    public User authenticate(User input) {
+    public User authenticate(LoginRequest input) {
         authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(
-                        input.getEmail(),
-                        input.getPassword()
+                        input.email(),
+                        input.password()
                 )
         );
 
-        return userRepository.findByEmail(input.getEmail())
-                .orElseThrow();
+        return userRepository.findByEmail(input.email())
+                .orElseThrow(() ->
+                        new UsernameNotFoundException("User not found")
+                        );
     }
 }

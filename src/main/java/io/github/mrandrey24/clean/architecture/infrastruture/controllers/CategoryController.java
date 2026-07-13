@@ -2,7 +2,7 @@ package io.github.mrandrey24.clean.architecture.infrastruture.controllers;
 
 import io.github.mrandrey24.clean.architecture.application.repository.category.ICategoryRepository;
 import io.github.mrandrey24.clean.architecture.domain.entities.Category;
-import io.github.mrandrey24.clean.architecture.infrastruture.mapper.GenericResponse;
+import io.github.mrandrey24.clean.architecture.infrastruture.dto.common.GenericResponse;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;

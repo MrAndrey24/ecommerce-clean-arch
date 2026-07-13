@@ -1,4 +1,4 @@
-package io.github.mrandrey24.clean.architecture.infrastruture.mapper;
+package io.github.mrandrey24.clean.architecture.infrastruture.dto.common;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;

@@ -13,7 +13,6 @@ import io.github.mrandrey24.clean.architecture.infrastruture.security.Authentica
 import io.github.mrandrey24.clean.architecture.infrastruture.security.JwtService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -28,15 +27,13 @@ public class AuthRestController {
 
     private final IUserRepository userRepository;
     private final UserMapper userMapper;
-    private final PasswordEncoder passwordEncoder;
     private final IRoleRepository roleRepository;
     private final JwtService jwtService;
     private final AuthenticationService authenticationService;
 
-    public AuthRestController(IUserRepository userRepository, UserMapper userMapper, PasswordEncoder passwordEncoder, IRoleRepository roleRepository, JwtService jwtService, AuthenticationService authenticationService) {
+    public AuthRestController(IUserRepository userRepository, UserMapper userMapper, IRoleRepository roleRepository, JwtService jwtService, AuthenticationService authenticationService) {
         this.userRepository = userRepository;
         this.userMapper = userMapper;
-        this.passwordEncoder = passwordEncoder;
         this.roleRepository = roleRepository;
         this.jwtService = jwtService;
         this.authenticationService = authenticationService;

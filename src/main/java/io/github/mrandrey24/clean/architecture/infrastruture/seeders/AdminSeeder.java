@@ -51,7 +51,7 @@ public class AdminSeeder implements ApplicationListener<ContextRefreshedEvent> {
         user.setName(superAdminRole.getName());
         user.setLastname(superAdminRole.getLastname());
         user.setEmail(superAdminRole.getEmail());
-        user.setPassword(passwordEncoder.encode(superAdminRole.getPassword()));
+        user.setPassword(superAdminRole.getPassword());
         user.setRole(optionalRole.get());
 
         userRepository.save(user);

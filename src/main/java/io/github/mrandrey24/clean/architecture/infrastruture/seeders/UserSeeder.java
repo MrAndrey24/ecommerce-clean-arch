@@ -51,7 +51,7 @@ public class UserSeeder implements ApplicationListener<ContextRefreshedEvent> {
         newUser.setName(user.getName());
         newUser.setLastname(user.getLastname());
         newUser.setEmail(user.getEmail());
-        newUser.setPassword(passwordEncoder.encode(user.getPassword()));
+        newUser.setPassword(user.getPassword());
         newUser.setRole(optionalRole.get());
 
         userRepository.save(newUser);

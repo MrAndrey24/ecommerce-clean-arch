@@ -1,5 +1,5 @@
-FROM amazoncorretto:21-alpine
-ARG JAR_FILE=build/libs/clean-architecterue-crud-1.1.1.jar
-COPY ${JAR_FILE} app.jar
+FROM amazoncorretto:25-alpine
+ARG JAR_FILE=build/libs/*.jar
+COPY ${JAR_FILE} /app/app.jar
 EXPOSE 8080
-ENTRYPOINT ["java","-jar","/app.jar"]
+ENTRYPOINT ["java","-jar","/app/app.jar"]

@@ -13,6 +13,8 @@ Key technologies
 - PostgreSQL
 - JJWT (JSON Web Tokens)
 - Lombok
+- MapStruct (compile-time DTO mapping)
+- Jakarta Validation (request validation)
 - Gradle
 - Docker & Docker Compose
 

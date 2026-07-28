@@ -1,7 +1,9 @@
 package io.github.mrandrey24.clean.architecture.infrastruture.dto.category;
 
+import jakarta.validation.constraints.NotBlank;
+
 public record CategoryRequest(
-        String name,
+        @NotBlank String name,
         String description
 ) {
 }

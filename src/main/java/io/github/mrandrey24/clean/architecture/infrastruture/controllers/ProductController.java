@@ -1,14 +1,15 @@
 package io.github.mrandrey24.clean.architecture.infrastruture.controllers;
 
 import io.github.mrandrey24.clean.architecture.application.repository.product.IProductRepository;
-import io.github.mrandrey24.clean.architecture.infrastruture.dto.common.GenericResponse;
 import io.github.mrandrey24.clean.architecture.infrastruture.dto.product.ProductRequest;
 import io.github.mrandrey24.clean.architecture.infrastruture.dto.product.ProductResponse;
 import io.github.mrandrey24.clean.architecture.infrastruture.mapper.ProductMapper;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
@@ -24,54 +25,36 @@ public class ProductController {
         this.productMapper = productMapper;
     }
 
-
     @GetMapping
     @PreAuthorize("hasAnyRole('USER', 'SUPER_ADMIN_ROLE')")
-    public ResponseEntity<GenericResponse> getAllProducts() {
-        List<ProductResponse> products = productMapper.toDTOList(productRepository.findAll());
-        return ResponseEntity.status(HttpStatus.OK).body(new GenericResponse(products));
+    public List<ProductResponse> getAllProducts() {
+        return productMapper.toDTOList(productRepository.findAll());
     }
 
     @PostMapping
     @PreAuthorize("hasRole('SUPER_ADMIN_ROLE')")
-    public ResponseEntity<GenericResponse> createProduct(@RequestBody ProductRequest newProductRequest) {
-        try {
-            var product = productMapper.toEntity(newProductRequest);
-            productRepository.save(product);
-            return ResponseEntity.status(HttpStatus.CREATED).body(new GenericResponse("Product created successfully"));
-        } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new GenericResponse(e.getMessage()));
-        }
+    public ResponseEntity<ProductResponse> createProduct(@RequestBody @Valid ProductRequest request) {
+        var product = productMapper.toEntity(request);
+        productRepository.save(product);
+        return ResponseEntity.status(HttpStatus.CREATED).body(productMapper.toDTO(product));
     }
 
     @PutMapping("/{id}")
     @PreAuthorize("hasRole('SUPER_ADMIN_ROLE')")
-    public ResponseEntity<GenericResponse> updateProduct(@PathVariable Long id, @RequestBody ProductRequest updatedProductRequest) {
-        try {
-            if (productRepository.findById(id).isPresent()) {
-                var updatedProduct = productMapper.updateProduct(updatedProductRequest, id);
-                productRepository.updateProduct(updatedProduct);
-                return ResponseEntity.status(HttpStatus.OK).body(new GenericResponse("Product updated successfully"));
-            } else {
-                return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new GenericResponse("Product not found"));
-            }
-        } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new GenericResponse(e.getMessage()));
-        }
+    public ResponseEntity<ProductResponse> updateProduct(@PathVariable Long id, @RequestBody @Valid ProductRequest request) {
+        var existing = productRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Product not found"));
+        productMapper.updateEntity(request, existing);
+        productRepository.updateProduct(existing);
+        return ResponseEntity.ok(productMapper.toDTO(existing));
     }
 
     @DeleteMapping("/{id}")
     @PreAuthorize("hasRole('SUPER_ADMIN_ROLE')")
-    public ResponseEntity<GenericResponse> deleteProduct(@PathVariable Long id) {
-        try {
-            if (productRepository.findById(id).isPresent()) {
-                productRepository.deleteById(id);
-                return ResponseEntity.status(HttpStatus.OK).body(new GenericResponse("Product deleted successfully"));
-            } else {
-                return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new GenericResponse("Product not found"));
-            }
-        } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new GenericResponse(e.getMessage()));
-        }
+    public ResponseEntity<Void> deleteProduct(@PathVariable Long id) {
+        var product = productRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Product not found"));
+        productRepository.deleteById(product.getId());
+        return ResponseEntity.noContent().build();
     }
 }

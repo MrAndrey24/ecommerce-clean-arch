@@ -2,11 +2,11 @@ package io.github.mrandrey24.clean.architecture.infrastruture.controllers;
 
 import io.github.mrandrey24.clean.architecture.application.repository.role.IRoleRepository;
 import io.github.mrandrey24.clean.architecture.application.repository.user.IUserRepository;
-import io.github.mrandrey24.clean.architecture.domain.entities.Role;
 import io.github.mrandrey24.clean.architecture.domain.enums.RoleEnum;
-import io.github.mrandrey24.clean.architecture.infrastruture.dto.common.GenericResponse;
 import io.github.mrandrey24.clean.architecture.infrastruture.dto.user.UserRequest;
+import io.github.mrandrey24.clean.architecture.infrastruture.dto.user.UserResponse;
 import io.github.mrandrey24.clean.architecture.infrastruture.mapper.UserMapper;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -15,8 +15,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-
-import java.util.Optional;
+import org.springframework.web.server.ResponseStatusException;
 
 @RequestMapping("/admin")
 @RestController
@@ -34,22 +33,17 @@ public class AdminController {
         this.userMapper = userMapper;
     }
 
-
     @PostMapping
     @PreAuthorize("hasRole('SUPER_ADMIN_ROLE')")
-    public ResponseEntity<GenericResponse> createAdministrator(@RequestBody UserRequest newAdminUserRequest) {
-        Optional<Role> optionalRole = roleRepository.findByName(RoleEnum.SUPER_ADMIN_ROLE);
+    public ResponseEntity<UserResponse> createAdministrator(@RequestBody @Valid UserRequest request) {
+        var role = roleRepository.findByName(RoleEnum.SUPER_ADMIN_ROLE)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Super Admin role not found"));
 
-        if (optionalRole.isEmpty()) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(new GenericResponse("Super Admin role not found"));
-        }
-
-        var user = userMapper.toEntity(newAdminUserRequest);
+        var user = userMapper.toEntity(request);
         user.setPassword(passwordEncoder.encode(user.getPassword()));
-        user.setRole(optionalRole.get());
+        user.setRole(role);
 
-        Long savedUser = userRepository.save(user);
-        return ResponseEntity.status(HttpStatus.CREATED).body(new GenericResponse(savedUser));
+        userRepository.save(user);
+        return ResponseEntity.status(HttpStatus.CREATED).body(userMapper.toDTO(user));
     }
 }

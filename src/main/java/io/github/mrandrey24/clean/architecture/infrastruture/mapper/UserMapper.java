@@ -1,60 +1,53 @@
 package io.github.mrandrey24.clean.architecture.infrastruture.mapper;
 
+import io.github.mrandrey24.clean.architecture.domain.entities.Role;
 import io.github.mrandrey24.clean.architecture.domain.entities.User;
 import io.github.mrandrey24.clean.architecture.infrastruture.dto.auth.SignUpRequest;
+import io.github.mrandrey24.clean.architecture.infrastruture.dto.role.RoleResponse;
 import io.github.mrandrey24.clean.architecture.infrastruture.dto.user.UserRequest;
 import io.github.mrandrey24.clean.architecture.infrastruture.dto.user.UserResponse;
-import org.springframework.stereotype.Component;
+import org.mapstruct.BeanMapping;
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+import org.mapstruct.MappingTarget;
+import org.mapstruct.Named;
+import org.mapstruct.NullValuePropertyMappingStrategy;
 
 import java.util.List;
 
-@Component
-public class UserMapper {
+@Mapper(componentModel = "spring")
+public interface UserMapper {
 
-    // DTO to Entity (from SignUpRequest)
-    public User toEntity(SignUpRequest request) {
-        var user = new User();
-        user.setName(request.name());
-        user.setLastname(request.lastname());
-        user.setEmail(request.email());
-        user.setPassword(request.password());
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "createdAt", ignore = true)
+    @Mapping(target = "updatedAt", ignore = true)
+    @Mapping(target = "role", ignore = true)
+    @Mapping(target = "authorities", ignore = true)
+    User toEntity(SignUpRequest request);
 
-        return user;
-    }
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "createdAt", ignore = true)
+    @Mapping(target = "updatedAt", ignore = true)
+    @Mapping(target = "role", ignore = true)
+    @Mapping(target = "authorities", ignore = true)
+    User toEntity(UserRequest request);
 
-    // DTO to Entity (from UserRequest)
-    public User toEntity(UserRequest request) {
-        var user = new User();
-        user.setName(request.name());
-        user.setLastname(request.lastname());
-        user.setEmail(request.email());
-        user.setPassword(request.password());
+    @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "createdAt", ignore = true)
+    @Mapping(target = "updatedAt", ignore = true)
+    @Mapping(target = "role", ignore = true)
+    @Mapping(target = "authorities", ignore = true)
+    void updateEntity(UserRequest request, @MappingTarget User existing);
 
-        return user;
-    }
+    @Mapping(target = "role", source = "role", qualifiedByName = "mapRole")
+    UserResponse toDTO(User user);
 
-    // DTO to Entity with ID (for updates)
-    public User toEntity(UserRequest request, Long id) {
-        var user = toEntity(request);
-        user.setId(id);
-        return user;
-    }
+    List<UserResponse> toDTOList(List<User> users);
 
-    // Entity to DTO
-    public UserResponse toDTO(User user) {
-        return new UserResponse(
-                user.getId(),
-                user.getName(),
-                user.getLastname(),
-                user.getRole(),
-                user.getCreatedAt()
-        );
-    }
-
-    // List of Entity to List of DTO
-    public List<UserResponse> toDTOList(List<User> users) {
-        return users.stream()
-                .map(this::toDTO)
-                .toList();
+    @Named("mapRole")
+    default RoleResponse mapRole(Role role) {
+        if (role == null) return null;
+        return new RoleResponse(role.getId(), role.getName().name());
     }
 }

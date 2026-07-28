@@ -3,45 +3,27 @@ package io.github.mrandrey24.clean.architecture.infrastruture.mapper;
 import io.github.mrandrey24.clean.architecture.domain.entities.Category;
 import io.github.mrandrey24.clean.architecture.infrastruture.dto.category.CategoryRequest;
 import io.github.mrandrey24.clean.architecture.infrastruture.dto.category.CategoryResponse;
-import org.springframework.stereotype.Component;
+import org.mapstruct.BeanMapping;
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+import org.mapstruct.MappingTarget;
+import org.mapstruct.NullValuePropertyMappingStrategy;
 
 import java.util.List;
 
-@Component
-public class CategoryMapper {
+@Mapper(componentModel = "spring")
+public interface CategoryMapper {
 
-    // DTO to Entity
-    public Category toEntity(CategoryRequest request) {
-        var category = new Category();
-        category.setName(request.name());
-        category.setDescription(request.description());
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "products", ignore = true)
+    Category toEntity(CategoryRequest request);
 
-        return category;
-    }
+    CategoryResponse toDTO(Category category);
 
-    // Entity to DTO
-    public CategoryResponse toDTO(Category category) {
+    @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "products", ignore = true)
+    void updateEntity(CategoryRequest request, @MappingTarget Category existing);
 
-        return new CategoryResponse(
-                category.getName(),
-                category.getDescription()
-        );
-    }
-
-
-    public Category updateCategory(CategoryRequest request, Long id) {
-        var category = new Category();
-        category.setId(id);
-        category.setName(request.name());
-        category.setDescription(request.description());
-
-        return category;
-    }
-
-    // Entity to DTO list of Response DTO
-    public List<CategoryResponse> toDTOList(List<Category> categories) {
-        return categories.stream()
-                .map(this::toDTO)
-                .toList();
-    }
+    List<CategoryResponse> toDTOList(List<Category> categories);
 }
